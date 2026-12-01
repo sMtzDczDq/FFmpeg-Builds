@@ -62,7 +62,7 @@ FFVER="9.0"  # fallback only — normally auto-detected in main()
 BASE_SLUG="" # resolved in main(); defaults to FFVER
 FFMPEG_GIT_BRANCH="" # resolved in main(); defaults to release/${FFVER}
 PUBLIC_REGISTRY="ghcr.io"
-PUBLIC_REPO="btbn/ffmpeg-builds"
+PUBLIC_REPO="ffmpeg-builds/ffmpeg-builds"
 
 # Order chosen so the cached deps from each shared build warm the static
 # build (both pull from the same gpl-shared base image, so layer reuse is

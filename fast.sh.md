@@ -62,7 +62,7 @@ FAST_FFVER=9.1 FAST_BASE=master ./fast.sh
   The directory *inside* the archive is shortened to the plain version
   (e.g. `ffmpeg-n9.0.2/`), and the Linux packages also contain an `install.sh`
   that installs the build into `/usr/local`.
-- **Images**: tagged `ghcr.io/btbn/ffmpeg-builds/<target>-<variant>:<version>`.
+- **Images**: tagged `ghcr.io/ffmpeg-builds/ffmpeg-builds/<target>-<variant>:<version>`.
 
 ## Installing the Linux packages
 
@@ -111,9 +111,9 @@ immediately.
    `FAST_NO_HOST_NET=1` if your Docker setup rejects the default host
    networking mode.
 4. **Download the two base images** — `linux64-gpl-shared-<base>` and
-   `win64-gpl-shared-<base>` from `ghcr.io/btbn/ffmpeg-builds` (or the
+   `win64-gpl-shared-<base>` from `ghcr.io/ffmpeg-builds/ffmpeg-builds` (or the
    unversioned `*-gpl-shared:latest` when `FAST_BASE=master`). These contain
-   all ~120 libraries. If BtbN hasn't published that base yet, it stops early
+   all ~120 libraries. If published bases for that slug are not available yet, it stops early
    and tells you to point at a published base with `FAST_BASE=master`.
    Hint: if the download fails, it suggests `docker login ghcr.io` first.
    (Name quirk: the FFmpeg version is part of the image *name*, not the tag —
