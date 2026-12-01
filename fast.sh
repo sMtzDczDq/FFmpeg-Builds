@@ -195,7 +195,7 @@ base_image_name() {
 # already publishes. Verify both target bases exist before burning hours.
 check_base_images() {
     local T IMG FOUND=1
-    for T in linux64 win64; do
+    for T in "${REQUESTED_TARGETS[@]}"; do
         IMG="$(base_image_name "$T")"
         if docker buildx imagetools inspect \
             "${PUBLIC_REGISTRY}/${PUBLIC_REPO}/${IMG}" \
@@ -203,25 +203,21 @@ check_base_images() {
             echo ">>> base image available: ${IMG}"
         else
             echo "    WARNING: ${IMG} not on the registry"
-            echo "    (BtbN may not have published that branch yet, or you're offline)."
+            echo "    (published bases may not exist for this slug yet, or you're offline)."
             FOUND=0
         fi
     done
     if (( ! FOUND )); then
         echo "    The fast lane can only build on published gpl-shared dependency images."
-        echo "    Wait for BtbN's CI, or point at a published base: FAST_BASE=master ./fast.sh"
+        echo "    Wait for published bases, or point at a published base: FAST_BASE=master ./fast.sh"
         exit 1
     fi
 }
 
-# Pull both gpl-shared base images once. Skipped silently if already present.
-# These are the bulk of the speedup — all 120 deps live in these layers.
-# BtbN's naming is `<target>-<variant>-<ffver>:latest` for release bases
-# and `<target>-<variant>:latest` for master, per
-# .github/workflows/build.yml:366-371,386-398.
+# Pull gpl-shared base images for requested targets. Skipped silently if already present.
 pull_gpl_bases() {
     local T IMG REF
-    for T in linux64 win64; do
+    for T in "${REQUESTED_TARGETS[@]}"; do
         IMG="$(base_image_name "$T")"
         REF="${PUBLIC_REGISTRY}/${PUBLIC_REPO}/${IMG}"
         echo ">>> pulling $REF"
@@ -582,12 +578,21 @@ main() {
     echo ">>> base image slug: ${BASE_SLUG} (set FAST_BASE=master to use master deps)"
     echo ">>> FFmpeg git branch: ${FFMPEG_GIT_BRANCH}"
 
-    GPL_BASE=(
-        ["linux64 nonfree"]="$(base_image_name linux64)"
-        ["linux64 nonfree-shared"]="$(base_image_name linux64)"
-        ["win64 nonfree"]="$(base_image_name win64)"
-        ["win64 nonfree-shared"]="$(base_image_name win64)"
-    )
+    if [[ -n "$ONLY_TARGET" ]]; then
+        REQUESTED_TARGETS=( "$ONLY_TARGET" )
+    else
+        REQUESTED_TARGETS=( linux64 win64 )
+    fi
+
+    GPL_BASE=()
+    if [[ " ${REQUESTED_TARGETS[*]} " == *" linux64 "* ]]; then
+        GPL_BASE["linux64 nonfree"]="$(base_image_name linux64)"
+        GPL_BASE["linux64 nonfree-shared"]="$(base_image_name linux64)"
+    fi
+    if [[ " ${REQUESTED_TARGETS[*]} " == *" win64 "* ]]; then
+        GPL_BASE["win64 nonfree"]="$(base_image_name win64)"
+        GPL_BASE["win64 nonfree-shared"]="$(base_image_name win64)"
+    fi
 
     check_disk
     check_base_images
